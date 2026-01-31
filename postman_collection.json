@@ -1,0 +1,491 @@
+{
+  "info": {
+    "name": "Email Classifier Agent",
+    "description": "Collection for testing the Email Classifier Agent with FastAPI and A2A protocols",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "fastapi_url",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "a2a_url",
+      "value": "http://localhost:8001"
+    },
+    {
+      "key": "thread_id",
+      "value": ""
+    },
+    {
+      "key": "context_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "FastAPI",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{fastapi_url}}/health",
+              "host": ["{{fastapi_url}}"],
+              "path": ["health"]
+            }
+          }
+        },
+        {
+          "name": "Process Email - High Confidence (Complaint)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "pm.collectionVariables.set('thread_id', jsonData.thread_id);",
+                  "",
+                  "pm.test('Status is completed', function () {",
+                  "    pm.expect(jsonData.status).to.eql('completed');",
+                  "});",
+                  "",
+                  "pm.test('Category is complaint', function () {",
+                  "    pm.expect(jsonData.result.classification.category).to.eql('complaint');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"raw_email\": \"From: angry@customer.com\\nSubject: Product is broken!\\n\\nThis is terrible! I bought your product yesterday and it already stopped working. I demand a full refund immediately! This is unacceptable and I will never buy from you again.\"\n}"
+            },
+            "url": {
+              "raw": "{{fastapi_url}}/process",
+              "host": ["{{fastapi_url}}"],
+              "path": ["process"]
+            }
+          }
+        },
+        {
+          "name": "Process Email - High Confidence (Inquiry)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "pm.collectionVariables.set('thread_id', jsonData.thread_id);",
+                  "",
+                  "pm.test('Status is completed', function () {",
+                  "    pm.expect(jsonData.status).to.eql('completed');",
+                  "});",
+                  "",
+                  "pm.test('Category is inquiry', function () {",
+                  "    pm.expect(jsonData.result.classification.category).to.eql('inquiry');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"raw_email\": \"From: curious@user.com\\nSubject: Question about your pricing\\n\\nHi,\\n\\nI am interested in your enterprise plan. Could you please provide me with detailed pricing information? How many users are included? Do you offer volume discounts for large teams?\\n\\nThank you,\\nJohn\"\n}"
+            },
+            "url": {
+              "raw": "{{fastapi_url}}/process",
+              "host": ["{{fastapi_url}}"],
+              "path": ["process"]
+            }
+          }
+        },
+        {
+          "name": "Process Email - High Confidence (Feedback)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "pm.collectionVariables.set('thread_id', jsonData.thread_id);",
+                  "",
+                  "pm.test('Status is completed', function () {",
+                  "    pm.expect(jsonData.status).to.eql('completed');",
+                  "});",
+                  "",
+                  "pm.test('Category is feedback', function () {",
+                  "    pm.expect(jsonData.result.classification.category).to.eql('feedback');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"raw_email\": \"From: happy@customer.com\\nSubject: Amazing product - Thank you!\\n\\nI just wanted to say how much I love your product! It has made my life so much easier. The quality is outstanding and your customer service team is fantastic. Keep up the great work!\\n\\nBest regards,\\nSarah\"\n}"
+            },
+            "url": {
+              "raw": "{{fastapi_url}}/process",
+              "host": ["{{fastapi_url}}"],
+              "path": ["process"]
+            }
+          }
+        },
+        {
+          "name": "Process Email - Low Confidence (Triggers Human Review)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "pm.collectionVariables.set('thread_id', jsonData.thread_id);",
+                  "",
+                  "pm.test('Status is paused', function () {",
+                  "    pm.expect(jsonData.status).to.eql('paused');",
+                  "});",
+                  "",
+                  "pm.test('Thread ID is set', function () {",
+                  "    pm.expect(jsonData.thread_id).to.not.be.empty;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"raw_email\": \"From: someone@example.com\\nSubject: FYI\\n\\nSharing this with you.\"\n}"
+            },
+            "url": {
+              "raw": "{{fastapi_url}}/process",
+              "host": ["{{fastapi_url}}"],
+              "path": ["process"]
+            }
+          }
+        },
+        {
+          "name": "Get Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{fastapi_url}}/status/{{thread_id}}",
+              "host": ["{{fastapi_url}}"],
+              "path": ["status", "{{thread_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Resume - Approve Classification",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "",
+                  "pm.test('Status is completed', function () {",
+                  "    pm.expect(jsonData.status).to.eql('completed');",
+                  "});",
+                  "",
+                  "pm.test('Review completed', function () {",
+                  "    pm.expect(jsonData.result.review_completed).to.eql(true);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": {\n    \"approved\": true,\n    \"notes\": \"Classification looks correct\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{fastapi_url}}/resume/{{thread_id}}",
+              "host": ["{{fastapi_url}}"],
+              "path": ["resume", "{{thread_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Resume - Correct Classification",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "",
+                  "pm.test('Status is completed', function () {",
+                  "    pm.expect(jsonData.status).to.eql('completed');",
+                  "});",
+                  "",
+                  "pm.test('Category is corrected', function () {",
+                  "    pm.expect(jsonData.result.classification.category).to.eql('inquiry');",
+                  "});",
+                  "",
+                  "pm.test('Confidence is 1.0 (human verified)', function () {",
+                  "    pm.expect(jsonData.result.classification.confidence).to.eql(1.0);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"decision\": {\n    \"approved\": false,\n    \"corrected_category\": \"inquiry\",\n    \"corrected_priority\": \"low\",\n    \"notes\": \"This is actually an inquiry about something\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{fastapi_url}}/resume/{{thread_id}}",
+              "host": ["{{fastapi_url}}"],
+              "path": ["resume", "{{thread_id}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "A2A Protocol",
+      "item": [
+        {
+          "name": "Get Agent Card",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{a2a_url}}/.well-known/agent.json",
+              "host": ["{{a2a_url}}"],
+              "path": [".well-known", "agent.json"]
+            }
+          }
+        },
+        {
+          "name": "Send Message - High Confidence (Complaint)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "",
+                  "if (jsonData.result) {",
+                  "    pm.collectionVariables.set('context_id', jsonData.result.contextId);",
+                  "}",
+                  "",
+                  "pm.test('Has result', function () {",
+                  "    pm.expect(jsonData.result).to.not.be.undefined;",
+                  "});",
+                  "",
+                  "pm.test('Status is completed', function () {",
+                  "    pm.expect(jsonData.result.status.state).to.eql('completed');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"message/send\",\n  \"id\": \"test-complaint-001\",\n  \"params\": {\n    \"message\": {\n      \"role\": \"user\",\n      \"parts\": [{\n        \"kind\": \"text\",\n        \"text\": \"From: angry@customer.com\\nSubject: Broken product - Need refund NOW!\\n\\nI am extremely disappointed with my purchase. The product arrived damaged and does not work at all. I have tried contacting support multiple times with no response. I demand a full refund immediately or I will dispute this charge with my credit card company.\"\n      }]\n    }\n  }\n}"
+            },
+            "url": {
+              "raw": "{{a2a_url}}/",
+              "host": ["{{a2a_url}}"],
+              "path": [""]
+            }
+          }
+        },
+        {
+          "name": "Send Message - High Confidence (Feedback)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "",
+                  "pm.test('Has result', function () {",
+                  "    pm.expect(jsonData.result).to.not.be.undefined;",
+                  "});",
+                  "",
+                  "pm.test('Status is completed', function () {",
+                  "    pm.expect(jsonData.result.status.state).to.eql('completed');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"message/send\",\n  \"id\": \"test-feedback-001\",\n  \"params\": {\n    \"message\": {\n      \"role\": \"user\",\n      \"parts\": [{\n        \"kind\": \"text\",\n        \"text\": \"From: satisfied@customer.com\\nSubject: Excellent Service - 5 Stars!\\n\\nI wanted to take a moment to express my gratitude for your outstanding service. The product quality is exceptional and your support team went above and beyond to help me. I will definitely recommend your company to all my friends and colleagues!\"\n      }]\n    }\n  }\n}"
+            },
+            "url": {
+              "raw": "{{a2a_url}}/",
+              "host": ["{{a2a_url}}"],
+              "path": [""]
+            }
+          }
+        },
+        {
+          "name": "Send Message - Low Confidence (Triggers Review)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "",
+                  "if (jsonData.result) {",
+                  "    pm.collectionVariables.set('context_id', jsonData.result.contextId);",
+                  "}",
+                  "",
+                  "pm.test('Has result', function () {",
+                  "    pm.expect(jsonData.result).to.not.be.undefined;",
+                  "});",
+                  "",
+                  "pm.test('Status is input_required', function () {",
+                  "    pm.expect(jsonData.result.status.state).to.eql('input_required');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"message/send\",\n  \"id\": \"test-ambiguous-001\",\n  \"params\": {\n    \"message\": {\n      \"role\": \"user\",\n      \"parts\": [{\n        \"kind\": \"text\",\n        \"text\": \"From: user@example.com\\nSubject: Hey\\n\\nJust checking in.\"\n      }]\n    }\n  }\n}"
+            },
+            "url": {
+              "raw": "{{a2a_url}}/",
+              "host": ["{{a2a_url}}"],
+              "path": [""]
+            }
+          }
+        },
+        {
+          "name": "Resume with Context ID - Approve",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"message/send\",\n  \"id\": \"test-resume-001\",\n  \"params\": {\n    \"contextId\": \"{{context_id}}\",\n    \"message\": {\n      \"role\": \"user\",\n      \"parts\": [{\n        \"kind\": \"text\",\n        \"text\": \"{\\\"approved\\\": true, \\\"notes\\\": \\\"Looks correct\\\"}\"\n      }]\n    }\n  }\n}"
+            },
+            "url": {
+              "raw": "{{a2a_url}}/",
+              "host": ["{{a2a_url}}"],
+              "path": [""]
+            }
+          }
+        },
+        {
+          "name": "Resume with Context ID - Correct",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jsonrpc\": \"2.0\",\n  \"method\": \"message/send\",\n  \"id\": \"test-resume-002\",\n  \"params\": {\n    \"contextId\": \"{{context_id}}\",\n    \"message\": {\n      \"role\": \"user\",\n      \"parts\": [{\n        \"kind\": \"text\",\n        \"text\": \"{\\\"approved\\\": false, \\\"corrected_category\\\": \\\"inquiry\\\", \\\"corrected_priority\\\": \\\"low\\\"}\"\n      }]\n    }\n  }\n}"
+            },
+            "url": {
+              "raw": "{{a2a_url}}/",
+              "host": ["{{a2a_url}}"],
+              "path": [""]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
